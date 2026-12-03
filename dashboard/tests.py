@@ -82,3 +82,32 @@ class ExpiredFormPageTests(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertContains(response, "This page expired", status_code=403)
         self.assertNotContains(response, "CSRF verification failed", status_code=403)
+
+
+class ProductionSettingsTests(TestCase):
+    def load(self, **env):
+        import importlib
+        import os
+        from unittest import mock
+
+        import codemm.settings as module
+        with mock.patch.dict(os.environ, env):
+            loaded = importlib.reload(module)
+            values = {name: getattr(loaded, name, None) for name in dir(loaded) if name.isupper()}
+        importlib.reload(module)
+        return values
+
+    def test_production_settings_come_from_the_environment(self):
+        s = self.load(DJANGO_DEBUG="False", DJANGO_ALLOWED_HOSTS="codemm.onrender.com",
+                      DJANGO_CSRF_TRUSTED_ORIGINS="https://codemm.onrender.com")
+        self.assertFalse(s["DEBUG"])
+        self.assertEqual(s["ALLOWED_HOSTS"], ["codemm.onrender.com"])
+        self.assertEqual(s["CSRF_TRUSTED_ORIGINS"], ["https://codemm.onrender.com"])
+        self.assertTrue(s["SESSION_COOKIE_SECURE"] and s["CSRF_COOKIE_SECURE"])
+        self.assertEqual(s["SECURE_PROXY_SSL_HEADER"], ("HTTP_X_FORWARDED_PROTO", "https"))
+        self.assertIn("whitenoise.middleware.WhiteNoiseMiddleware", s["MIDDLEWARE"])
+        self.assertGreater(s["SECURE_HSTS_SECONDS"], 0)
+
+    def test_local_development_keeps_plain_http_cookies(self):
+        s = self.load(DJANGO_DEBUG="True")
+        self.assertFalse(s["SESSION_COOKIE_SECURE"])

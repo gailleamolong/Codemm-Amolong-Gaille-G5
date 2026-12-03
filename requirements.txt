@@ -1,7 +1,9 @@
 asgiref==3.13.0
 Django==5.2.8
-psycopg==3.2.12
+gunicorn==27.0.1
 psycopg-binary==3.2.12
+psycopg==3.2.12
 python-dotenv==1.2.1
 sqlparse==0.6.1
 typing_extensions==4.16.0
+whitenoise==6.12.0
