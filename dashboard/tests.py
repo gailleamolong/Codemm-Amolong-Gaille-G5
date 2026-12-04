@@ -122,3 +122,13 @@ class HealthCheckTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, b"ok")
         self.assertGreaterEqual(len(queries), 1)
+
+
+class ProductionServerTests(TestCase):
+    def test_gunicorn_waits_longer_than_a_full_code_check(self):
+        import runpy
+        from django.conf import settings
+        config = runpy.run_path(str(settings.BASE_DIR / "gunicorn.conf.py"))
+        self.assertEqual(config["workers"], 1)
+        self.assertGreaterEqual(config["threads"], 2)
+        self.assertGreaterEqual(config["timeout"], 120)
