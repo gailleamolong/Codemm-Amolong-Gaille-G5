@@ -35,7 +35,7 @@ class LoginForm(AuthenticationForm):
     error_messages = {**AuthenticationForm.error_messages, "invalid_login": "Incorrect username or password."}
 
     def clean(self):
-        key = f"login:{self.data.get('username', '').lower()}:{self.request.META.get('REMOTE_ADDR', '')}"
+        key = f"login:{self.data.get('username', '').lower()}"
         if ratelimit.hits(key) >= self.MAX_FAILURES:
             raise forms.ValidationError("Too many failed attempts. Try again in 15 minutes.")
         try:
