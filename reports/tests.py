@@ -48,6 +48,12 @@ class ReportTests(TestCase):
         self.assertEqual(rows[self.ana]["best_scores"], [100, None])
         self.assertEqual((rows[self.ben]["attempted"], rows[self.ben]["accepted"]), (1, 0))
 
+    def test_progress_report_leaves_out_unstarted_drafts(self):
+        Activity.objects.create(track=self.track, title="Factorial", instructions="x", difficulty="EASY", language="PYTHON")
+        self.client.force_login(self.sir)
+        context = self.client.get(reverse("progress_report", args=[self.track.pk])).context
+        self.assertEqual([a.title for a in context["activities"]], ["Sum", "Loop"])
+
     def test_pass_rate_summary(self):
         self.client.force_login(self.sir)
         rows = self.client.get(reverse("pass_rate_report", args=[self.track.pk])).context["rows"]

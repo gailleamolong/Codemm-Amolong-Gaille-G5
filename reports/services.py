@@ -6,8 +6,8 @@ from tracks.models import Submission, TestResult
 
 def progress_rows(track, students=None, published_only=False):
     """One row per enrolled student: activities attempted and accepted, best score per activity, reviews received."""
-    activities = track.activities.order_by("created_at")
-    activities = list(activities.filter(is_published=True) if published_only else activities)
+    shown = Q(is_published=True) if published_only else Q(is_published=True) | Q(submissions__isnull=False)
+    activities = list(track.activities.filter(shown).distinct().order_by("created_at"))
     enrollments = track.enrollments.select_related("student").order_by("student__last_name", "student__first_name")
     if students is not None:
         enrollments = enrollments.filter(student__in=students)
