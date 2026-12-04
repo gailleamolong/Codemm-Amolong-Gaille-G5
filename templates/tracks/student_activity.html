@@ -30,7 +30,7 @@
     <div class="actions">
       <button type="submit" name="action" value="run" class="btn secondary">Run</button>
       <button type="submit" name="action" value="submit" class="btn"{% if blocked %} disabled{% endif %}>Submit</button>
-      <span class="muted">{{ attempts_left }} of {{ activity.max_attempts }} attempts left · {{ activity.get_language_display }}{% if activity.language == "JAVA" %} · name your class Main{% endif %}</span>
+      <span class="muted">{{ attempts_left }} of {{ activity.max_attempts }} submissions left · {{ activity.get_language_display }}{% if activity.language == "JAVA" %} · name your class Main{% endif %}</span>
     </div>
   </form>
 </div>
@@ -66,7 +66,7 @@
   <ul class="list">
     {% for s, my_review in to_review %}
     <li>{{ s.enrollment.student.get_full_name|default:s.enrollment.student.username }} · attempt {{ s.attempt_no }}
-      {% if my_review %}<a class="btn secondary sm" href="{% url 'review_update' my_review %}">Edit your review</a>{% else %}<a class="btn secondary sm" href="{% url 'review_create' s.pk %}">Review</a>{% endif %}
+      {% with who=s.enrollment.student.get_full_name|default:s.enrollment.student.username %}{% if my_review %}<a class="btn secondary sm" href="{% url 'review_update' my_review %}" aria-label="Edit your review of {{ who }}, attempt {{ s.attempt_no }}">Edit your review</a>{% else %}<a class="btn secondary sm" href="{% url 'review_create' s.pk %}" aria-label="Review {{ who }}, attempt {{ s.attempt_no }}">Review</a>{% endif %}{% endwith %}
     </li>
     {% endfor %}
   </ul>

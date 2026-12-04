@@ -121,6 +121,12 @@ class PeerReviewTests(TestCase):
         review.refresh_from_db()
         self.assertEqual(review.approach_rating, 3)
 
+    def test_review_links_name_the_classmate_and_only_submits_count(self):
+        html = self.client.get(reverse("student_activity", args=[self.activity.pk])).content.decode()
+        self.assertIn('aria-label="Review Ana', html)
+        self.assertIn("submissions left", html)
+        self.assertNotIn("attempts left", html)
+
 
 TEXT = "I learned to read both numbers from one line and to test negative inputs."
 
@@ -190,4 +196,5 @@ class ReflectionTests(TestCase):
         self.client.logout()
         self.assertRedirects(self.client.get(self.url), f"{reverse('login')}?next={self.url}")
         self.assertEqual(Reflection.objects.get().content, TEXT)
+
 
