@@ -111,3 +111,14 @@ class ProductionSettingsTests(TestCase):
     def test_local_development_keeps_plain_http_cookies(self):
         s = self.load(DJANGO_DEBUG="True")
         self.assertFalse(s["SESSION_COOKIE_SECURE"])
+
+
+class HealthCheckTests(TestCase):
+    def test_health_page_touches_the_database_without_login(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get("/health/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b"ok")
+        self.assertGreaterEqual(len(queries), 1)
