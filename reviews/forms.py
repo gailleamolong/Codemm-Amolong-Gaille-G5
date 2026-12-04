@@ -2,7 +2,7 @@ from django import forms
 
 from .models import PeerReview, Reflection
 
-RATINGS = [(n, str(n)) for n in range(1, 6)]
+RATINGS = [("", "Choose 1 to 5")] + [(n, str(n)) for n in range(1, 6)]
 
 
 class PeerReviewForm(forms.ModelForm):

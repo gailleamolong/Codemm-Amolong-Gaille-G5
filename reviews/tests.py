@@ -54,6 +54,13 @@ class PeerReviewTests(TestCase):
         self.client.post(reverse("review_delete", args=[review.pk]))
         self.assertFalse(PeerReview.objects.exists())
 
+    def test_new_review_starts_unrated(self):
+        form = self.client.get(self.url).context["form"]
+        for name in ("correctness_rating", "readability_rating", "approach_rating"):
+            self.assertIn('<option value="" selected>', str(form[name]))
+        errors = self.client.post(self.url, {"comment": REVIEW["comment"]}).context["form"].errors
+        self.assertEqual(set(errors), {"correctness_rating", "readability_rating", "approach_rating"})
+
     def test_invalid_ratings_and_short_comment(self):
         errors = self.client.post(self.url, {**REVIEW, "correctness_rating": 9, "comment": "ok"}).context["form"].errors
         self.assertEqual(set(errors), {"correctness_rating", "comment"})

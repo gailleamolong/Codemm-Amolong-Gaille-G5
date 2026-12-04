@@ -237,6 +237,10 @@ class ProfileTests(TestCase):
 
 
 class LoginRateLimitTests(TestCase):
+    def tearDown(self):
+        from django.core.cache import cache
+        cache.clear()
+
     def setUp(self):
         from django.core.cache import cache
         cache.clear()
@@ -265,3 +269,20 @@ class LoginRateLimitTests(TestCase):
             self.client.post(reverse("login"), {"username": "maria", "password": "wrong"})
         self.client.post(reverse("login"), {"username": "ana", "password": PASSWORD})
         self.assertIn("_auth_user_id", self.client.session)
+
+
+class LoginLockoutBehindProxyTests(TestCase):
+    def tearDown(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        make_user("maria")
+
+    def test_lockout_follows_the_username_whatever_the_address(self):
+        for n in range(5):
+            self.client.post(reverse("login"), {"username": "maria", "password": "wrong"}, REMOTE_ADDR=f"10.0.0.{n}")
+        response = self.client.post(reverse("login"), {"username": "maria", "password": PASSWORD}, REMOTE_ADDR="10.0.0.99")
+        self.assertContains(response, "Too many failed attempts. Try again in 15 minutes.")
